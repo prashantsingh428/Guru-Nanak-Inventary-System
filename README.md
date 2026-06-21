@@ -14,18 +14,4 @@ This is an **online pharmacy store and inventory tracking system**. It provides 
 *   **Diagnostic Booking**: Schedule health diagnostics and lab tests.
 *   **Admin Dashboard**: Manage inventory levels, track customer orders, review uploaded prescriptions, and view sales metrics.
 
----
 
-## 🚀 Getting Started
-
-### 1. Install Dependencies
-To install dependencies for both the client and server concurrently:
-```bash
-npm run install:all
-```
-
-### 2. Run Locally
-To start the frontend client and backend server concurrently in development mode:
-```bash
-npm run dev
-```
