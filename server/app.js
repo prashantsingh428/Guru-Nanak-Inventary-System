@@ -1,0 +1,87 @@
+import express from "express";
+import cors from "cors";
+import path from "path";
+import { fileURLToPath } from "url";
+import authRoutes from "./routes/authRoutes.js";
+import orderRoutes from "./routes/orderRoutes.js";
+import prescriptionRoutes from "./routes/prescriptionRoutes.js";
+import contactRoutes from "./routes/contactRoutes.js";
+import productRoutes from "./routes/productRoutes.js";
+import categoryRoutes from "./routes/categoryRoutes.js";
+import complaintRoutes from "./routes/complaintRoutes.js";
+import deliveryRoutes from "./routes/deliveryRoutes.js";
+import diagnosticRoutes from "./routes/diagnosticRoutes.js";
+import analyticsRoutes from "./routes/analyticsRoutes.js";
+import { rateLimiter } from "./middleware/rateLimiter.js";
+import { notFound, errorHandler } from "./middleware/errorMiddleware.js";
+
+
+
+const app = express();
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+const configuredOrigins = [
+    process.env.CLIENT_URL,
+    ...(process.env.CLIENT_URLS || "")
+        .split(",")
+        .map((origin) => origin.trim())
+        .filter(Boolean),
+];
+
+const allowedOrigins = new Set(
+    configuredOrigins.length
+        ? configuredOrigins
+        : [
+              "http://localhost:5173",
+              "http://localhost:5174",
+              "http://127.0.0.1:5173",
+              "http://127.0.0.1:5174",
+          ]
+);
+
+const isLocalDevOrigin = (origin = "") =>
+    /^https?:\/\/(localhost|127\.0\.0\.1):\d+$/.test(origin);
+
+const corsOptions = {
+    origin(origin, callback) {
+        if (!origin || allowedOrigins.has(origin) || isLocalDevOrigin(origin)) {
+            callback(null, true);
+            return;
+        }
+
+        callback(new Error(`Origin ${origin} is not allowed by CORS`));
+    },
+    credentials: true,
+};
+
+app.use(cors(corsOptions));
+
+app.use(express.json({ limit: "10mb" }));
+app.use(express.urlencoded({ extended: true, limit: "10mb" }));
+app.use("/uploads", express.static(path.join(__dirname, "uploads")));
+
+app.use(rateLimiter);
+
+app.get("/", (req, res) => {
+    res.send("Email OTP Auth API running...");
+});
+
+app.use("/api/auth", authRoutes);
+app.use("/api/orders", orderRoutes);
+app.use("/api/prescriptions", prescriptionRoutes);
+app.use("/api/contact", contactRoutes);
+app.use("/api/products", productRoutes);
+app.use("/api/categories", categoryRoutes);
+
+app.use("/api/complaints", complaintRoutes);
+
+
+app.use("/api/delivery", deliveryRoutes);
+app.use("/api/diagnostics", diagnosticRoutes);
+app.use("/api/admin/analytics", analyticsRoutes);
+
+app.use(notFound);
+app.use(errorHandler);
+
+export default app;
